@@ -2232,6 +2232,13 @@ function stalker_camp_builder.snap_rival_camps_to_ground()
                         if squad and is_valid_camp_squad(camp, squad) then
                             sb.setup_rival_squad_positions(squad, camp, sim)
                         end
+                        -- and a stronghold's second squad with them
+                        for _, ex_id in ipairs(type(camp.extra_squad_ids) == "table" and camp.extra_squad_ids or {}) do
+                            local ex_squad = sim:object(ex_id)
+                            if ex_squad and is_valid_camp_squad(camp, ex_squad) then
+                                sb.setup_rival_squad_positions(ex_squad, camp, sim)
+                            end
+                        end
                     end
 
                     -- an inventory box takes its server position only when it spawns: while the chest
