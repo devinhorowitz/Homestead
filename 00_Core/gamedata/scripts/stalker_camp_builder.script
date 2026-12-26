@@ -5566,12 +5566,13 @@ function process_camp_morale()
         end
 
         -- older versions counted 30-day months and 365.25-day years, some 408 days ahead
-        if camp._last_abandon_time and camp._last_abandon_time > now_sec then
-            camp._last_abandon_time = nil
+        -- (no leading underscore in the name: save_state drops those keys)
+        if camp.last_abandon_time and camp.last_abandon_time > now_sec then
+            camp.last_abandon_time = nil
         end
         if camp.happiness and camp.happiness < 20
                 and not (stalker_camp_builder.needs_blocks_desertion and stalker_camp_builder.needs_blocks_desertion(camp)) then
-            if camp._last_abandon_time and (now_sec - camp._last_abandon_time) < 7200 then
+            if camp.last_abandon_time and (now_sec - camp.last_abandon_time) < 7200 then
             elseif camp.survivors then
                 local surv_count = 0
                 for _ in pairs_(camp.survivors) do surv_count = surv_count + 1 end
@@ -5616,7 +5617,7 @@ function process_camp_morale()
                             if db.actor then
                                 camp_send_tip(db.actor, string.format(game.translate_string("st_survivor_abandoned"), name, camp_name), nil, "red_danger", 12000, camp.hub_id, "general", true)
                             end
-                            camp._last_abandon_time = now_sec
+                            camp.last_abandon_time = now_sec
                             break  -- only one per check
                         end
                     end
