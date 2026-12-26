@@ -3848,7 +3848,8 @@ end
 
 function SettlementManagerPDA:OnRadioClearClicked()
     if stalker_camp_builder and stalker_camp_builder.clear_camp_radio_logs then
-        stalker_camp_builder.clear_camp_radio_logs()
+        -- the channel that is open: "all" clears every log
+        stalker_camp_builder.clear_camp_radio_logs(self.radio_chan)
     end
     -- the feed seeds any log with fewer than two entries; after Clear only new reports
     -- and Scan fill it again
