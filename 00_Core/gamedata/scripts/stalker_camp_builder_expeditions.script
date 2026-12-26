@@ -178,6 +178,13 @@ function stalker_camp_builder.restore_missing_settler(hub_id, npc_id, survivor)
         for _, exp in pairs(stalker_camp_builder.active_stash_expeditions or {}) do
             if exp.npc_id ~= nil and tonumber(exp.npc_id) == tonumber(npc_id) then exp.npc_id = new_id end
         end
+        -- the id the record got when it was sent out: the PDA and the job code look the expedition up by it
+        if survivor.npc_id ~= nil then survivor.npc_id = new_id end
+        -- the same for a raid under way: the band is a list of ids
+        local mission = survivor.on_mission and camp.raider_missions and camp.raider_missions[survivor.on_mission]
+        for i, rid in ipairs(mission and mission.raider_ids or {}) do
+            if tonumber(rid) == tonumber(npc_id) then mission.raider_ids[i] = new_id end
+        end
 
         -- the section the object was made with, so survivor_record_matches sees it as this settler
         survivor.section = sec
