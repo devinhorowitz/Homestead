@@ -3044,6 +3044,11 @@ function SettlementManagerPDA:FormatSurvivorStatus(survivor, camp, hub_id)
         return sformat("%s [WAITING: %s]", job_lbl, survivor.shortfall_reason), c_gold
     end
 
+    -- a raider at home has no job cycle: no percentage to show
+    if job == "raider" then
+        return sformat("%s (Ready)", job_lbl), c_mint
+    end
+
     if job == "scavenge" or job == "scavenger" then
         local exp = stalker_camp_builder and stalker_camp_builder.get_scavenger_expedition_for_survivor and stalker_camp_builder.get_scavenger_expedition_for_survivor(survivor, survivor.npc_id or survivor.id)
         if exp then
@@ -3323,6 +3328,10 @@ function SettlementManagerPDA:FormatSurvivorJobDetail(survivor, survivor_id, cam
                 job_lbl
         end
         return sformat("%s (%d%%)", job_lbl, pct), "Status: Hunting from Camp", false, job_lbl
+    end
+
+    if job == "raider" and not survivor.shortfall_reason then
+        return sformat("%s (Ready)", job_lbl), "Status: At the settlement, ready for a raid", false, job_lbl
     end
 
     local time_str = (rem_sec > 0 and pct < 100) and format_short_duration(rem_sec) or ""
