@@ -585,7 +585,7 @@ function stalker_camp_builder.raid_apply_reputation(raid, failed)
         if type(t) == "table" and #t > 0 then list = t end
     end)
 
-    local hit = {}
+    local hit = {}   -- names, for the message
     for _, f in ipairs(list) do
         if type(f) == "string" and f ~= killer and f ~= own and not RAID_REP_SKIP[f] then
             local enemies = false
@@ -598,13 +598,13 @@ function stalker_camp_builder.raid_apply_reputation(raid, failed)
                 end
             end)
             if enemies and pcall(relation_registry.change_community_goodwill, f, actor:id(), -pts) then
-                hit[#hit + 1] = f
+                hit[#hit + 1] = game.translate_string(f)
             end
         end
     end
     if #hit > 0 then
         pcall(stalker_camp_builder.camp_send_tip, actor,
-            string.format(game.translate_string("st_homestead_raid_rep_loss"), lost, killer, table.concat(hit, ", ")),
+            string.format(game.translate_string("st_homestead_raid_rep_loss"), lost, game.translate_string(killer), table.concat(hit, ", ")),
             nil, "general_stalker", 12000)
     end
 end

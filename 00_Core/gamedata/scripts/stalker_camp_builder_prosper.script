@@ -330,7 +330,7 @@ function sb.prosper_try_move_on(hub_id, camp, survivor, npc_id)
         pcall(function()
             relation_registry.change_community_goodwill(comm, db.actor:id(), sb.cfg.settler_move_on_goodwill or 100)
         end)
-        local msg = string.format(game.translate_string("st_homestead_settler_moved_on"), name, comm)
+        local msg = string.format(game.translate_string("st_homestead_settler_moved_on"), name, game.translate_string(comm))
         sb.camp_send_tip(db.actor, msg, nil, "general_stalker", 10000)
         if sb.add_radio_feed_entry then sb.add_radio_feed_entry("settlement", msg) end
     end

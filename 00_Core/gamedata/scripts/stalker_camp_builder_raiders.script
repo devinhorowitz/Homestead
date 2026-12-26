@@ -1411,7 +1411,7 @@ local function apply_goodwill(faction, friendly)
     for _, p in ipairs(plan) do
         if pcall(relation_registry.change_community_goodwill, p.faction, db.actor:id(), p.delta) then
             if p.delta < 0 then spent[p.faction] = (spent[p.faction] or 0) - p.delta end
-            hit[#hit + 1] = p.faction
+            hit[#hit + 1] = tr(p.faction)
         end
     end
     share_spent(spent)
