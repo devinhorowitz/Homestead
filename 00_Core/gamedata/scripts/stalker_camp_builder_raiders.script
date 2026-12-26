@@ -919,6 +919,20 @@ local function valid_camp_squad(rc, sid)
     return sq
 end
 
+local function garrison_ids(rc)
+    local ids = {}
+    if rc.squad_id then ids[1] = rc.squad_id end
+    for _, x in ipairs(type(rc.extra_squad_ids) == "table" and rc.extra_squad_ids or {}) do ids[#ids + 1] = x end
+    return ids
+end
+
+local function garrison_alive(rc)
+    local n = 0
+    for _, sid in ipairs(garrison_ids(rc)) do n = n + squad_alive_count(valid_camp_squad(rc, sid)) end
+    return n
+end
+sb.raiders_garrison_count = garrison_alive
+
 local function target_info(key, rc, now_sec)
     local squad = valid_camp_squad(rc, rc.squad_id)
     local busy = false
@@ -1012,11 +1026,11 @@ local function guard_count(camp)
     return n
 end
 
-local function band_odds(band, rc, squad, camp)
+local function band_odds(band, rc, camp)
     local members = {}
     for i, s in ipairs(band) do members[i] = { rank = s.tier or 0 } end
     return sb.raid_odds(sb.raiders_band_strength(members, sb.camp_has_raider_station(camp)),
-        sb.raiders_defender_strength(squad_alive_count(squad), rc.tier or 1, 0))
+        sb.raiders_defender_strength(garrison_alive(rc), rc.tier or 1, 0))
 end
 
 -- the goodwill each faction lost today, every settlement's raids together (defined with the goodwill helpers)
@@ -1085,7 +1099,7 @@ function sb.raiders_send(hub_id, camp, npc_id, key)
         return false
     end
 
-    local odds = band_odds(band, rc, squad, camp)
+    local odds = band_odds(band, rc, camp)
     -- the Outposts tab previews a raid before it sends: a quick send that could only pick a friendly outpost shows
     -- the same preview and goes on the second click
     if picked and picked.friendly and not quick_confirmed(lead_id, key) then
@@ -1373,9 +1387,9 @@ function sb.raiders_outpost_status(key, prefer_hub)
                 local real = chest_items(rc)
                 local tier = rc.tier or 1
                 local est_stash = #real > 0 and #real or (6 + 3 * tier + (tier >= 2 and 1 or 0))
-                recon = { garrison = squad_alive_count(squad), stash_items = est_stash }
+                recon = { garrison = garrison_alive(rc), stash_items = est_stash }
             end
-            return { state = "ready", hub_id = hub_id, band = #band, odds = band_odds(band, rc, squad, camp),
+            return { state = "ready", hub_id = hub_id, band = #band, odds = band_odds(band, rc, camp),
                 faction = rc.faction, friendly = t.friendly, recon = recon,
                 loss = sb.raiders_faction_loss(rc.faction, t.friendly, spent_today(), own_faction()) }
         end
@@ -1572,19 +1586,6 @@ end
 -- changes on every load (actor_on_first_update), so a fight found with another epoch is a fight from before it
 local function new_epoch() return ((os.time and os.time() or 0) % 1000000) * 1000 + math.random(0, 999) end
 sb.raiders_epoch = new_epoch()
-
-local function garrison_ids(rc)
-    local ids = {}
-    if rc.squad_id then ids[1] = rc.squad_id end
-    for _, x in ipairs(type(rc.extra_squad_ids) == "table" and rc.extra_squad_ids or {}) do ids[#ids + 1] = x end
-    return ids
-end
-
-local function garrison_alive(rc)
-    local n = 0
-    for _, sid in ipairs(garrison_ids(rc)) do n = n + squad_alive_count(valid_camp_squad(rc, sid)) end
-    return n
-end
 
 -- the proxy squad, only when the id still names a squad of the recorded section (ids are reused)
 local function proxy_squad(r)

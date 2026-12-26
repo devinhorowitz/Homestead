@@ -1660,6 +1660,10 @@ function SettlementManagerPDA:OnRivalSelected()
     local tex_lvl = VALID_HOMESTEAD_LEVELS[rcamp.level] and rcamp.level or "default"
     if self.rival_hero then self.rival_hero:InitTexture("ui_homestead_thumb_" .. tex_lvl) end
 
+    -- a stronghold and a tier 3 outpost have a second squad
+    if garrison_count > 0 and stalker_camp_builder.raiders_garrison_count then
+        garrison_count = math.max(garrison_count, stalker_camp_builder.raiders_garrison_count(rcamp))
+    end
     if garrison_count > 0 then
         self.rival_camp_garrison:SetText(sformat(game.translate_string("st_pda_rival_garrison_count"), garrison_count))
     else
