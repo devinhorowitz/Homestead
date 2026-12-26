@@ -1,0 +1,26 @@
+stock-caps-count-items	Medic and Chemist: count the stock caps in items again, not uses
+armory-one-settler-per-item	Armory: give a gun or suit to one settler, not to everyone who wants it that moment
+hired-strike-team	Raids: don't release a strike team the player has hired
+overhaul-gamma-condition	Technician overhaul: don't charge for the condition G.A.M.M.A. pins at 0.83
+retaliation-one-at-a-time	Retaliation: a second faction's strike waits for the first instead of replacing it
+garrison-second-squad	Outposts: count the second squad in the garrison, Recon Intel and the raid odds
+radio-job-reports	Radio feed: file the jobs' reports under their settlement's channel
+bodyguard-wait-order	A bodyguard told to wait keeps waiting after a hit
+boundary-rescan-forced	Boundary slider: really rescan when there is one settlement on the level
+snap-second-squad	Outposts: move a stronghold's second squad with its camp
+desertion-cooldown	Morale: keep the two-hour pause between desertions through a save
+respawned-bodyguard	Invincible Settlers: a settler who died comes back to their job, in their own faction
+trader-every-stall	Trader: sell from every Market Stall, not only the first one found
+offline-item-weight	Storage away from the player: weigh part-used items as part-used in the pause check
+list-shows-raid	PDA: a settlement under attack is red in the settlement list
+unnamed-settlement-alerts	Alerts: say which settlement, also when it has no name
+radio-clear-channel	Radio feed: Clear Log clears the channel that is open
+radio-repeated-reports	Radio feed: log a report again when it happens again later
+raider-ready	PDA: a raider at home reads Ready, not 0%
+recruit-back-wounds	Recruiting a settler back keeps their wound, rest and hunger
+recreated-settler-ids	A re-created settler keeps their expedition in the PDA and their place in a raid
+rtz-new-outpost	Real Time Zones: don't shorten a new outpost's first stay twice
+rtz-day-windows	Real Time Zones: scale the retaliation's one-day windows
+rtz-raider-wound-clock	Real Time Zones: judge a raider's wound by the raid clock everywhere
+survivor-cap-text	Survivor cap message: point to the MCM option, not to beds
+faction-names	Messages: show faction names instead of their ids
