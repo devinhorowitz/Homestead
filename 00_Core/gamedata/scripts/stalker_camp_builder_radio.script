@@ -42,28 +42,33 @@ function add_camp_radio_log(hub_id, category, text)
 
     local all_logs = stalker_camp_builder.radio_logs["all"] or {}
 
+    -- the same report sent twice at once is one entry; the same words at another time are a new report
+    local dup = false
     for i = 1, math.min(5, #all_logs) do
-        if all_logs[i].text == text then
+        if all_logs[i].text == text and all_logs[i].time_str == time_str then
             if all_logs[i].category == "general" and category and category ~= "general" then
                 all_logs[i].category = category
             end
-            return
+            dup = true
+            break
         end
     end
 
-    table.insert(all_logs, 1, {
-        time_str = time_str,
-        category = category or "general",
-        text = text
-    })
-    trim_radio_log(all_logs, 50)
-    stalker_camp_builder.radio_logs["all"] = all_logs
+    if not dup then
+        table.insert(all_logs, 1, {
+            time_str = time_str,
+            category = category or "general",
+            text = text
+        })
+        trim_radio_log(all_logs, 50)
+        stalker_camp_builder.radio_logs["all"] = all_logs
+    end
 
     if hub_id then
         local camp_logs = stalker_camp_builder.radio_logs[hub_id] or {}
         local c_dup = false
         for i = 1, math.min(5, #camp_logs) do
-            if camp_logs[i].text == text then
+            if camp_logs[i].text == text and camp_logs[i].time_str == time_str then
                 c_dup = true
                 break
             end

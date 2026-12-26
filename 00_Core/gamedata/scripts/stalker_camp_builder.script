@@ -4140,7 +4140,7 @@ function load_state(m_data)
                 local dup_idx = nil
                 local start_chk = math.max(1, #cleaned - 8)
                 for i = #cleaned, start_chk, -1 do
-                    if cleaned[i].text == entry.text then
+                    if cleaned[i].text == entry.text and cleaned[i].time_str == entry.time_str then
                         dup_idx = i
                         break
                     end
