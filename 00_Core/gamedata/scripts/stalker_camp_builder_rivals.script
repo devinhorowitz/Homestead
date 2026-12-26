@@ -2840,6 +2840,8 @@ function stalker_camp_builder.spawn_single_rival_camp(target_level, specific_fac
                             setup_sec = current_sec,
                             setup_duration = roll_occupancy(6, 18),
                             skirmish_cooldown_until = current_sec + 21600 * sb.game_timer_scale(),
+                            -- both spans above are on this scale already: sync_timer_scale would shrink them again
+                            timer_scale = sb.game_timer_scale(),
                             tier = 1
                         }
 
