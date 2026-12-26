@@ -3116,7 +3116,7 @@ function stalker_camp_builder.fast_travel_to_camp(hub_id, cost)
     end
 
     if actor_alao then
-        news_manager.send_tip(actor_alao, string.format(game.translate_string("st_fast_travel_success"), (camp.name or "camp"), cost), nil, "general_stalker", 8000)
+        news_manager.send_tip(actor_alao, string.format(game.translate_string("st_fast_travel_success"), stalker_camp_builder.get_camp_label(camp), cost), nil, "general_stalker", 8000)
     end
     -- printf(string.format("[Homestead] Fast-traveled actor to camp %d (%s), cost %d RU", hub_id, tostring(camp.name), cost))
     return true

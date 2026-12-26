@@ -1,6 +1,6 @@
 -- Standalone tests for the pure rules in stalker_camp_builder_needs.script.
 -- Run: lua tools/tests/test_needs.lua   (Lua 5.1, from the repo root)
-stalker_camp_builder = { cfg = {} }
+stalker_camp_builder = { cfg = {}, get_camp_label = function(camp) return camp.name or "Cordon Settlement" end }
 dofile("00_Core/gamedata/scripts/stalker_camp_builder_needs.script")
 local sb = stalker_camp_builder
 local fails = 0

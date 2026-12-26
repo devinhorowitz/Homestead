@@ -1738,7 +1738,7 @@ function stalker_camp_builder.update_rival_camps()
                 }
                 if actor then
                     local fac_name = game.translate_string(retal_faction)
-                    local camp_name = target_camp.name or "Settlement"
+                    local camp_name = sb.get_camp_label(target_camp)
                     stalker_camp_builder.camp_send_tip(actor, sformat(game.translate_string("st_recon_retaliation_hit_squad"), fac_name, camp_name), nil, "red_danger", 12000, target_hub_id, "combat", true)
                 end
             elseif actor then

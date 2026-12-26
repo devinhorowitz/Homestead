@@ -4068,7 +4068,7 @@ function stalker_camp_builder.process_settler_eating(hub_id, camp)
         camp.hungry_count = hungry
         if db.actor then
             sb.camp_send_tip(db.actor, string.format("%s: %d settler(s) went hungry - no food in storage. Morale is dropping.",
-                camp.name or "Settlement", hungry), nil, "general_stalker", 9000, hub_id, "work", true)
+                sb.get_camp_label(camp), hungry), nil, "general_stalker", 9000, hub_id, "work", true)
         end
     else
         camp.hungry_until = nil
@@ -4885,7 +4885,7 @@ function stalker_camp_builder.update_camp_jobs()
                                                     sb.camp_send_tip(actor, string.format(game.translate_string("st_job_scavenger_returned"), scav_name, num_items), nil, "general_stalker", 10000, nil, false)
                                                 end
                                                 if sb.add_radio_feed_entry and camp then
-                                                    sb.add_radio_feed_entry("expedition", string.format(game.translate_string("st_job_scavenger_radio_feed"), scav_name, camp.name or "Camp", num_items))
+                                                    sb.add_radio_feed_entry("expedition", string.format(game.translate_string("st_job_scavenger_radio_feed"), scav_name, sb.get_camp_label(camp), num_items))
                                                 end
                                             else
                                                 did_work = false
@@ -4950,10 +4950,10 @@ function stalker_camp_builder.update_camp_jobs()
                                                 end
                                                 if sb.add_radio_feed_entry then
                                                     local radio_tmpl = game.translate_string("st_job_hunter_radio_feed")
-                                                    local ok_r, radio_msg = pcall(string.format, radio_tmpl, hunter_name, meat_desc, camp.name or "Camp")
+                                                    local ok_r, radio_msg = pcall(string.format, radio_tmpl, hunter_name, meat_desc, sb.get_camp_label(camp))
                                                     if not ok_r then
-                                                        local ok_r2, radio_msg2 = pcall(string.format, radio_tmpl, hunter_name, meat_count, camp.name or "Camp")
-                                                        radio_msg = ok_r2 and radio_msg2 or (hunter_name .. " stored " .. tostring(meat_desc) .. " in " .. (camp.name or "Camp") .. " storage.")
+                                                        local ok_r2, radio_msg2 = pcall(string.format, radio_tmpl, hunter_name, meat_count, sb.get_camp_label(camp))
+                                                        radio_msg = ok_r2 and radio_msg2 or (hunter_name .. " stored " .. tostring(meat_desc) .. " in " .. sb.get_camp_label(camp) .. " storage.")
                                                     end
                                                     sb.add_radio_feed_entry("work", radio_msg)
                                                 end

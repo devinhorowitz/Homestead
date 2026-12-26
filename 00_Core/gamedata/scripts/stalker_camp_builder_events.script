@@ -204,7 +204,7 @@ function trigger_random_camp_event(hub_id, camp, hub_obj)
             if wrapper.refresh_sound_state then wrapper:refresh_sound_state() end
         end
         local art_name = game.translate_string(ini_sys:r_string_ex(art_sec, "inv_name") or art_sec)
-        stalker_camp_builder.camp_send_tip(db.actor, string.format(game.translate_string("st_event_harvester_degraded"), camp.name or "camp"), nil, "general_stalker", 12000)
+        stalker_camp_builder.camp_send_tip(db.actor, string.format(game.translate_string("st_event_harvester_degraded"), stalker_camp_builder.get_camp_label(camp)), nil, "general_stalker", 12000)
     end
 end
 
@@ -374,7 +374,7 @@ function spawn_camp_raid(hub_id, camp, hub_obj, opts)
             is_retaliation = opts.is_retaliation or false,
         }
         if opts.is_retaliation then
-            local camp_name = camp.name or "Settlement"
+            local camp_name = stalker_camp_builder.get_camp_label(camp)
             local fac_name = game.translate_string(raid_faction or "hostiles")
             stalker_camp_builder.camp_send_tip(actor, string.format(game.translate_string("st_event_camp_retaliation_attack"), camp_name, fac_name), nil, "red_danger", 15000, hub_id, "combat", true)
         else
@@ -666,7 +666,7 @@ function check_completed_raids()
             end
 
             if not squad_alive then
-                local camp_name = camp.name or "Camp"
+                local camp_name = stalker_camp_builder.get_camp_label(camp)
                 local raiders_killed = raid.raiders_killed or 0
                 if raid.original_squad_size and raid.remaining_count then
                     raiders_killed = raid.original_squad_size - raid.remaining_count
@@ -702,7 +702,7 @@ function stalker_camp_builder.resolve_offline_retaliation(hub_id, camp, retal_fa
     local stats = sb.get_camp_stats and sb.get_camp_stats(camp, hub_obj)
     local defense = stats and stats.defense or 0
     local needed = 25
-    local camp_name = camp.name or "Settlement"
+    local camp_name = sb.get_camp_label(camp)
     local fac_name = game.translate_string(retal_faction or "hostiles")
 
     if defense >= needed then

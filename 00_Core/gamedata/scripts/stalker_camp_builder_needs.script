@@ -328,14 +328,14 @@ function sb.needs_process(hub_id, camp)
             if ws.wounded_until then ws.wounded_until = nil end
         end
         if db.actor and sb.camp_send_tip then
-            sb.camp_send_tip(db.actor, string.format(game.translate_string("st_homestead_needs_med_treated"), camp.name or "Settlement", total_treated),
+            sb.camp_send_tip(db.actor, string.format(game.translate_string("st_homestead_needs_med_treated"), sb.get_camp_label(camp), total_treated),
                 nil, "general_stalker", 8000, hub_id, "general", true)
         end
     end
 
     if had_medical_gap and db.actor and sb.camp_send_tip and (now - (st.last_med_warn or -1e9)) >= 43200 then
         st.last_med_warn = now
-        sb.camp_send_tip(db.actor, string.format(game.translate_string("st_homestead_needs_medical_gap"), camp.name or "Settlement", gap_unserved_med > 0 and gap_unserved_med or (res.unserved_med or 1)),
+        sb.camp_send_tip(db.actor, string.format(game.translate_string("st_homestead_needs_medical_gap"), sb.get_camp_label(camp), gap_unserved_med > 0 and gap_unserved_med or (res.unserved_med or 1)),
             nil, "red_danger", 9000, hub_id, "combat", true)
     end
 
@@ -343,13 +343,13 @@ function sb.needs_process(hub_id, camp)
     if res.penalty < 0 and (camp.happiness or 100) < 30 and sb.cfg.needs_desertion ~= false
             and now - (st.warned_sec or -1e9) >= 172800 and db.actor and sb.camp_send_tip then
         st.warned_sec = now
-        sb.camp_send_tip(db.actor, string.format(game.translate_string("st_homestead_needs_leaving"), camp.name or "Settlement"),
+        sb.camp_send_tip(db.actor, string.format(game.translate_string("st_homestead_needs_leaving"), sb.get_camp_label(camp)),
             nil, "red_danger", 10000, hub_id, "general", true)
     end
 
     if res.tier >= 2 and db.actor and sb.camp_send_tip then
         local id = res.tier >= 3 and "st_homestead_needs_starving" or "st_homestead_needs_short"
-        sb.camp_send_tip(db.actor, string.format(game.translate_string(id), camp.name or "Settlement", res.unserved),
+        sb.camp_send_tip(db.actor, string.format(game.translate_string(id), sb.get_camp_label(camp), res.unserved),
             nil, "general_stalker", 9000, hub_id, "work", true)
     end
 end
@@ -448,7 +448,7 @@ function sb.needs_process_guard_ammo(hub_id, camp, guard_count)
     if supplied < guard_count then
         local unsupplied = guard_count - supplied
         if db and db.actor and sb.camp_send_tip and game and game.translate_string then
-            sb.camp_send_tip(db.actor, string.format(game.translate_string("st_homestead_needs_ammo_shortage"), camp.name or "Settlement", unsupplied),
+            sb.camp_send_tip(db.actor, string.format(game.translate_string("st_homestead_needs_ammo_shortage"), sb.get_camp_label(camp), unsupplied),
                 nil, "red_danger", 12000, hub_id, "combat", true)
         end
         return (supplied + unsupplied * 0.5) / guard_count

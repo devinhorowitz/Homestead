@@ -16,6 +16,7 @@ stalker_camp_builder = {
 local now = 10000
 stalker_camp_builder.game_sec = function() return now end
 stalker_camp_builder.game_timer_scale = function() return 1 end
+stalker_camp_builder.get_camp_label = function(camp) return camp.name or "Cordon Settlement" end
 
 vector = function()
     local v = { x = 0, y = 0, z = 0 }
