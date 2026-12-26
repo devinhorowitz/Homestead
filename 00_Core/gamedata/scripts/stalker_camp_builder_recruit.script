@@ -4145,6 +4145,14 @@ local function get_weapon_repair_tier(sec)
     return "A", 45, 25000
 end
 
+-- the condition an overhaul is priced on: G.A.M.M.A. puts a gun at 0.83 on every shot (gun_condition_pinned), so there
+-- only its parts are worn
+local function overhaul_condition(wpn)
+    local pinned = stalker_camp_builder.gun_condition_pinned
+    if pinned and pinned(wpn) then return 1.0 end
+    return wpn:condition()
+end
+
 function stalker_camp_builder.get_tech_overhaul_ask_text(actor, npc)
     local mfloor = math.floor
     local mmax = math.max
@@ -4158,7 +4166,7 @@ function stalker_camp_builder.get_tech_overhaul_ask_text(actor, npc)
 
     local wpn_sec = wpn:section()
     local wpn_name = ui_item and ui_item.get_sec_name(wpn_sec) or wpn_sec
-    local cur_cond = wpn:condition()
+    local cur_cond = overhaul_condition(wpn)
     local parts = get_wpn_parts_table(wpn)
 
     local base_deficit = mmax(0, mfloor((1.0 - cur_cond) * 100))
@@ -4202,7 +4210,7 @@ function stalker_camp_builder.repair_equipped_weapon_and_parts(actor, npc)
     local wpn_id = wpn:id()
     local wpn_sec = wpn:section()
     local wpn_name = ui_item and ui_item.get_sec_name(wpn_sec) or wpn_sec
-    local cur_cond = wpn:condition()
+    local cur_cond = overhaul_condition(wpn)
     local parts = get_wpn_parts_table(wpn)
 
     local base_deficit = mmax(0, mfloor((1.0 - cur_cond) * 100))
