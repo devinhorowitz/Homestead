@@ -34,6 +34,11 @@ end
 
 function add_camp_radio_log(hub_id, category, text)
     if not text or text == "" then return end
+    -- a report without a settlement, sent while update_camp_jobs works through one, is that settlement's (the time
+    -- check drops a hub left behind by a job tick that stopped on an error)
+    if not hub_id and stalker_camp_builder.radio_work_tg == time_global() then
+        hub_id = stalker_camp_builder.radio_work_hub
+    end
     stalker_camp_builder.radio_logs = stalker_camp_builder.radio_logs or {}
 
     local h = (level and level.get_time_hours and level.get_time_hours()) or 12

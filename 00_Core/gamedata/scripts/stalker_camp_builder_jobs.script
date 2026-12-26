@@ -4519,6 +4519,8 @@ function stalker_camp_builder.update_camp_jobs()
         local c_idx = ((last_round_robin_camp_idx - 1 + (camp_loop_i - 1)) % num_camps) + 1
         local hub_id = camp_keys[c_idx]
         local camp = sb.active_camps[hub_id]
+        -- a job's report rarely names its settlement: add_camp_radio_log files it under this one
+        sb.radio_work_hub, sb.radio_work_tg = hub_id, time_global()
         if camp then
             local hub_obj = alife_object(hub_id)
             if not hub_obj then
