@@ -902,7 +902,7 @@ function stalker_camp_builder.is_camp_supply_capped(hub_id, camp, category, surv
 
     if sb.camp_count_item then
         -- and the room left under the cap, which a producing job's batch shouldn't pass
-        local n = sb.camp_count_item(hub_id, camp, check_func, cap)
+        local n = sb.camp_count_item(hub_id, camp, check_func, cap, true)
         return n >= cap, cap - n
     end
     return false
@@ -2169,7 +2169,7 @@ function stalker_camp_builder._calc_job_paused_status(survivor, camp, hub_id, sn
             char_cnt = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s == "charcoal" or (s and s:find("charcoal") ~= nil) end, 2)) or 0
             eth_cnt = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, is_ethanol_section, 2)) or 0
             pw_cnt = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s and is_gunpowder(s:lower()) end, 12)) or 0
-            fuel_cnt = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, is_generator_fuel, 10)) or 0
+            fuel_cnt = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, is_generator_fuel, 10, true)) or 0
         end
 
         if cap_on then
@@ -2587,10 +2587,10 @@ function stalker_camp_builder.process_medic_job(npc_id, box_id, camp, survivor)
         end
 
     else -- "auto" (Auto-Balanced)
-        local stock_bandage = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s:find("bandage") ~= nil end, 20)) or 0
-        local stock_medkit  = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s:find("medkit") ~= nil end, 20)) or 0
-        local stock_kalium  = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s:find("kalium") ~= nil or s == "antirad" end, 20)) or 0
-        local stock_akvatab = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s == "akvatab" or s == "drug_booster" or s:find("ibuprofen") ~= nil end, 20)) or 0
+        local stock_bandage = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s:find("bandage") ~= nil end, 20, true)) or 0
+        local stock_medkit  = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s:find("medkit") ~= nil end, 20, true)) or 0
+        local stock_kalium  = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s:find("kalium") ~= nil or s == "antirad" end, 20, true)) or 0
+        local stock_akvatab = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s == "akvatab" or s == "drug_booster" or s:find("ibuprofen") ~= nil end, 20, true)) or 0
 
         local candidates = {}
         local cap_enabled = (sb.cfg and sb.cfg.enable_surplus_cap ~= false)
@@ -3857,7 +3857,7 @@ function stalker_camp_builder.process_chemist_job(npc_id, hub_id, camp, survivor
     local mode = (survivor and survivor.chemist_mode) or "auto"
     local cap_on = not (sb.cfg and sb.cfg.enable_surplus_cap == false)
     local powder_cnt = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, function(s) return s and is_gunpowder(s:lower()) end, 12)) or 0
-    local fuel_cnt = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, is_generator_fuel, 10)) or 0
+    local fuel_cnt = (sb.camp_count_item and sb.camp_count_item(hub_id, camp, is_generator_fuel, 10, true)) or 0
     -- charcoal and alcohol in uses, as the pause check reads them (the snapshot) and as they are taken
     -- (one use at a time): a bag of charcoal holds 3
     local function count_uses(filter, cap)
