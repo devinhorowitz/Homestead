@@ -2493,7 +2493,7 @@ Experience: +%d XP (Total: %d XP - Tier %d)</text>
         <text>%s treated and bandaged wounded settlers in camp.</text>
     </string>
     <string id="st_recruit_cap_reached">
-        <text>This camp is at the survivor cap (%d/%d). Build more beds or dismantle furniture to increase capacity.</text>
+        <text>This camp is at the survivor cap (%d/%d). Beds don't raise it: it is Max Survivors (Player Settlement) in the MCM.</text>
     </string>
     <string id="st_camp_specialization_set">
         <text>Camp specialization: %s</text>
