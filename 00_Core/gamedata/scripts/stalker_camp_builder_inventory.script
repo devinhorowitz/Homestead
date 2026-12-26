@@ -651,8 +651,14 @@ function stalker_camp_builder.get_camp_inventory_snapshot(hub_id, camp, force)
             if cl_item and cl_item.weight then
                 local ok_w, iw = pcall(cl_item.weight, cl_item)
                 if ok_w and iw then w = iw end
-            elseif ini and ini:section_exist(sec) then
-                w = ini:r_float_ex(sec, "inv_weight") or 0.1
+            else
+                -- offline: the weight it had when last seen, as get_box_current_weight reads it
+                local it = camp.stored_items and camp.stored_items[item_id]
+                if it and it.sec == sec and it.weight and it.weight > 0 then
+                    w = it.weight
+                elseif ini and ini:section_exist(sec) then
+                    w = ini:r_float_ex(sec, "inv_weight") or 0.1
+                end
             end
             snapshot.total_weight = snapshot.total_weight + w
 
