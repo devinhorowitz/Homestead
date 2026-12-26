@@ -177,6 +177,7 @@ function SettlementListItem:__init(hub_id, name, badge_str, is_raid, details_str
         if self.name_wnd then
             self.name_wnd:SetText(name or "")
         end
+        self:SetRaid(is_raid)
     else
         self.text_item = self:GetTextItem()
         self.text_item:SetText(name or "")
@@ -185,19 +186,23 @@ function SettlementListItem:__init(hub_id, name, badge_str, is_raid, details_str
     end
 end
 
+-- the card has no room for the badge: a settlement under attack has its name in the danger color
+function SettlementListItem:ColorName()
+    if self.name_wnd then
+        self.name_wnd:SetTextColor(hs_theme.argb(self.is_raid and "danger" or self.is_sel and "heading" or "body"))
+    end
+end
+
+function SettlementListItem:SetRaid(is_raid)
+    self.is_raid = is_raid and true or false
+    self:ColorName()
+end
+
 function SettlementListItem:SetSelected(is_sel)
+    self.is_sel = is_sel and true or false
     if self.card_bg and self.card_bg.InitTexture then
-        if is_sel then
-            self.card_bg:InitTexture("ui_homestead_card_selected")
-            if self.name_wnd then
-                self.name_wnd:SetTextColor(hs_theme.argb("heading"))
-            end
-        else
-            self.card_bg:InitTexture("ui_homestead_card_bg")
-            if self.name_wnd then
-                self.name_wnd:SetTextColor(hs_theme.argb("body"))
-            end
-        end
+        self.card_bg:InitTexture(is_sel and "ui_homestead_card_selected" or "ui_homestead_card_bg")
+        self:ColorName()
     end
 end
 
@@ -1269,6 +1274,18 @@ function SettlementManagerPDA:UpdateTopStatusBar()
         end
     end
 end
+-- a raid that starts or ends while the page is open
+function SettlementManagerPDA:RefreshListRaids()
+    local camps = stalker_camp_builder and stalker_camp_builder.active_camps
+    if not (camps and self.settlement_list) then return end
+    for i = 0, self.settlement_list:GetSize() - 1 do
+        local it = self.settlement_list:GetItemByIndex(i)
+        local camp = it and it.hub_id and camps[it.hub_id]
+        local is_raid = type(camp) == "table" and camp.active_raid ~= nil
+        if it and it.SetRaid and it.is_raid ~= is_raid then it:SetRaid(is_raid) end
+    end
+end
+
 function SettlementManagerPDA:Update()
     CUIScriptWnd.Update(self)
     -- the survivor detail changed size: re-add it so its scroll view measures it again
@@ -1288,6 +1305,7 @@ function SettlementManagerPDA:Update()
     if sb_due then
         self._last_statusbar_tick = sb_keep
         self:UpdateTopStatusBar()
+        self:RefreshListRaids()
     end
     if self.current_tab == "survivors" then
         -- once a second on a steady cadence: the roster's timers show whole seconds
