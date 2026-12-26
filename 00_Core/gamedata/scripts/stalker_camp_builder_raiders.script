@@ -1593,9 +1593,15 @@ local function proxy_squad(r)
     return nil
 end
 
+-- the player can hire the strike team (its members are friends with them): it is a companion squad from then on
+local function proxy_hired(se)
+    local cs = se and axr_companions and axr_companions.companion_squads
+    return cs ~= nil and cs[se.id] ~= nil
+end
+
 local function release_proxy(r)
     local se = proxy_squad(r)
-    if not se then return end
+    if not se or proxy_hired(se) then return end
     local rel = sb.safe_alife_release or alife_release
     local ids = {}
     for k in sb.safe_squad_members(se) do if k.id then ids[#ids + 1] = k.id end end
@@ -1626,7 +1632,7 @@ local function process_cleanup(camp, now_sec)
     for i = #list, 1, -1 do
         local e = list[i]
         local se = proxy_squad(e)
-        if not se then
+        if not se or proxy_hired(se) then
             table.remove(list, i)
         elseif now_sec >= num(e.due_sec, 0) then
             local near = e.level == level.name() and sb.is_player_near and sb.is_player_near(e.level, se.position)
@@ -1767,7 +1773,7 @@ local function assault_tick(hub_id, camp, id, m, now_sec)
     local proxy_alive = squad and squad_alive_count(squad) or 0
     if r and r.epoch ~= sb.raiders_epoch and proxy_alive > 0 then
         r.epoch = sb.raiders_epoch
-        if squad and rc and rc.smart_name then squad.scripted_target = rc.smart_name end
+        if squad and rc and rc.smart_name and not proxy_hired(squad) then squad.scripted_target = rc.smart_name end
     end
     local act = sb.raiders_assault_step(m, {
         epoch = sb.raiders_epoch,
