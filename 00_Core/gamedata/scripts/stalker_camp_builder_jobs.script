@@ -4259,6 +4259,17 @@ local MAX_GLOBAL_CYCLES_PER_TICK = 6
 local last_round_robin_camp_idx = 1
 
 
+-- A transfer reaches the box on a later frame, so everything taken in this one is still listed in it. Ids of the items
+-- already promised to a settler this frame: a second transfer of the same item gives the next settler nothing.
+local promised, promised_tg = {}, nil
+local function promised_items()
+    local tg = time_global()
+    if tg ~= promised_tg then
+        promised, promised_tg = {}, tg
+    end
+    return promised
+end
+
 -- process_settler_equipment -- survivors inspect Armory Crate and Quartermaster Locker for weapon and armor upgrades
 function stalker_camp_builder.process_settler_equipment(hub_id, camp, survivor, npc_id)
     if not (camp and survivor and npc_id) then return end
@@ -4274,6 +4285,8 @@ function stalker_camp_builder.process_settler_equipment(hub_id, camp, survivor, 
     local cat = sb.get_camp_categorized_boxes and sb.get_camp_categorized_boxes(camp, hub_id)
     local buckets = cat and cat.boxes_by_bucket
     if not buckets then return end
+
+    local taken = promised_items()
 
     -- a firearm takes ammo: knives, binoculars and grenades have no ammo_class
     local function is_firearm(sec)
@@ -4299,7 +4312,7 @@ function stalker_camp_builder.process_settler_equipment(hub_id, camp, survivor, 
             local box_obj = level.object_by_id(box_meta.id)
             if box_obj then
                 sb.safe_iterate_inventory_box(box_obj, function(_, item)
-                    if not item then return end
+                    if not item or taken[item:id()] then return end
                     local sec = item:section()
                     if IsWeapon(item) and is_firearm(sec) then
                         local cond = item:condition() or 1.0
@@ -4321,6 +4334,7 @@ function stalker_camp_builder.process_settler_equipment(hub_id, camp, survivor, 
             local wpn_name = game.translate_string(ini_sys:r_string_ex(wpn_sec, "inv_name") or wpn_sec)
 
             -- Transfer new weapon to NPC
+            taken[best_wpn:id()] = true
             best_box:transfer_item(best_wpn, npc)
 
             -- If NPC had an old weapon, return it to the armory box
@@ -4337,11 +4351,12 @@ function stalker_camp_builder.process_settler_equipment(hub_id, camp, survivor, 
                     -- pick the boxes first: moving items out of the box mid-iteration skips some
                     local ammo = {}
                     sb.safe_iterate_inventory_box(best_box, function(_, item)
-                        if item and item:section() == target_ammo_sec and #ammo < 2 then
+                        if item and item:section() == target_ammo_sec and #ammo < 2 and not taken[item:id()] then
                             ammo[#ammo + 1] = item
                         end
                     end)
                     for _, item in ipairs(ammo) do
+                        taken[item:id()] = true
                         best_box:transfer_item(item, npc)
                     end
                 end
@@ -4372,7 +4387,7 @@ function stalker_camp_builder.process_settler_equipment(hub_id, camp, survivor, 
             local box_obj = level.object_by_id(box_meta.id)
             if box_obj then
                 sb.safe_iterate_inventory_box(box_obj, function(_, item)
-                    if not (item and IsOutfit(item)) then return end
+                    if not (item and IsOutfit(item)) or taken[item:id()] then return end
                     if (item:condition() or 1.0) < 0.45 then return end
                     local npc_vis = ini_sys:r_string_ex(item:section(), "npc_visual")
                     if not npc_vis or not dnpcav.is_allowed_comm(npc, item) then return end
@@ -4407,6 +4422,7 @@ function stalker_camp_builder.process_settler_equipment(hub_id, camp, survivor, 
             end
 
             -- DNPCAV's npc_on_item_take swaps the visual once the suit arrives
+            taken[best_outfit:id()] = true
             best_box:transfer_item(best_outfit, npc)
 
             local s_name = survivor.name or npc:character_name() or "Settler"
