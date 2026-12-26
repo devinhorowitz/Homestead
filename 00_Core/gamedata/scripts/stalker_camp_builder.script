@@ -6149,6 +6149,15 @@ function stalker_camp_builder.respawn_settler(hub_id, dead_id)
         hub_obj.m_level_vertex_id, hub_obj.m_game_vertex_id)
     if not new_se then return end
     local new_id = new_se.id
+    if survivor.job == "companion" or survivor.is_companion then
+        -- killed as the player's bodyguard: the new NPC is nobody's companion and goes back to the paused job
+        survivor.job = survivor.paused_job or "idle"
+        survivor.paused_job, survivor.is_companion = nil, nil
+        survivor._cached_paused_tg, survivor._cached_paused_job = nil, nil
+        if stalker_camp_builder.restore_paused_job_progress then
+            stalker_camp_builder.restore_paused_job_progress(survivor, survivor.job)
+        end
+    end
     survivor.job = survivor.job or "idle"
     survivor.section = new_sec
     -- a new NPC, without the old one's rank, reputation or weapon: prosper_tick gives them again
@@ -6171,8 +6180,11 @@ function stalker_camp_builder.respawn_settler(hub_id, dead_id)
     if survivor.name then
         pcall(function() new_se:set_character_name(survivor.name) end)
     end
-    survivor.pending_community = stalker_camp_builder.get_camp_dominant_faction
-        and stalker_camp_builder.get_camp_dominant_faction(camp) or nil
+    -- their own faction, as restore_missing_settler does; the camp's main one only when the record has none
+    local comm = survivor.comm or survivor.community
+        or stalker_camp_builder.get_camp_dominant_faction and stalker_camp_builder.get_camp_dominant_faction(camp) or nil
+    survivor.pending_community = comm and stalker_camp_builder.save_safe_faction
+        and stalker_camp_builder.save_safe_faction(comm, new_id) or comm
     if stalker_camp_builder.anchor_settler_to_smart then
         pcall(stalker_camp_builder.anchor_settler_to_smart, new_id, camp.level, hub_obj.position)
     end
