@@ -2419,9 +2419,10 @@ local function process_boundary_rescan(actor)
             end
         end
         if #camps_to_scan == 1 then
-            stalker_camp_builder.scan_camp_structures(camps_to_scan[1])
+            -- forced: the scan cached for the old radius lives up to 10 minutes
+            stalker_camp_builder.scan_camp_structures(camps_to_scan[1], true)
         elseif #camps_to_scan > 1 then
-            stalker_camp_builder.scan_multiple_camp_structures(camps_to_scan)
+            stalker_camp_builder.scan_multiple_camp_structures(camps_to_scan, true)
         end
         camp_send_tip(actor, game.translate_string("st_mcm_boundary_rescanned"),
                       nil, "general_stalker", 8000, nil, "general")
