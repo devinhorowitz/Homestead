@@ -6243,7 +6243,10 @@ function npc_on_hit_callback(npc, amount, local_direction, who, bone_index)
     if not lookup or lookup.is_rival then return end
 
     -- Settler Defensive Readiness: when hit by hostile NPC or monster, drop rigid beh_wait standing lock
-    if who and who:id() ~= npc_id and (IsStalker(who) or IsMonster(who)) then
+    -- (a bodyguard's npcx_beh_wait is the player's own "wait here" order: the companion system keeps it)
+    local survivor = lookup.survivor
+    local is_comp = survivor and (survivor.job == "companion" or survivor.is_companion)
+    if not is_comp and who and who:id() ~= npc_id and (IsStalker(who) or IsMonster(who)) then
         pcall(function()
             npc:disable_info_portion("npcx_beh_wait")
             npc:give_info_portion("npcx_beh_hide_in_cover")
