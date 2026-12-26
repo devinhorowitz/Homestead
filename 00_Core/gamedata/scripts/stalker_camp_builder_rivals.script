@@ -1701,10 +1701,22 @@ function stalker_camp_builder.update_rival_camps()
     end
     sb.surge_was_active = surge_active_now
 
+    -- a settlement holds one pending strike: another faction's (or the next one of the same) waits until that one has
+    -- hit, instead of replacing it and starting its 24 hours again
+    local function strike_pending(retal_faction)
+        local target_hub_id = sb.faction_retaliation_targets[retal_faction]
+        local target_camp = target_hub_id and sb.active_camps and sb.active_camps[target_hub_id]
+        if not target_camp or not (target_camp.survivors and next(target_camp.survivors)) then
+            target_hub_id = sb.find_retaliation_target_camp(retal_faction)
+            target_camp = target_hub_id and sb.active_camps and sb.active_camps[target_hub_id]
+        end
+        return type(target_camp) == "table" and target_camp.pending_retaliation ~= nil
+    end
+
     sb.faction_retaliation_timers = sb.faction_retaliation_timers or {}
     sb.faction_retaliation_targets = sb.faction_retaliation_targets or {}
     for retal_faction, target_retal_sec in pairs_(sb.faction_retaliation_timers) do
-        if current_sec >= target_retal_sec then
+        if current_sec >= target_retal_sec and not strike_pending(retal_faction) then
             sb.faction_retaliation_timers[retal_faction] = nil
             local target_hub_id = sb.faction_retaliation_targets[retal_faction]
             sb.faction_retaliation_targets[retal_faction] = nil
