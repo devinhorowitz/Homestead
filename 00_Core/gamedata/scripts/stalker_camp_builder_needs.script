@@ -226,6 +226,13 @@ end
 -- defined below; needs_process reads it, so it is declared before it
 local flag_on
 
+-- a raider's wound runs on the raid clock (raiders_now): Real Time Zones moves the game clock under it
+local function raider_wounded(survivor)
+    local until_sec = survivor.raider and survivor.raider.wounded_until
+    if not until_sec then return false end
+    return (sb.raiders_now and sb.raiders_now() or sb.game_sec()) < until_sec
+end
+
 -- the settlers' daily round for one camp; called in place of the old one-ration loop
 function sb.needs_process(hub_id, camp)
     if not (camp and camp.survivors) then return end
@@ -253,7 +260,7 @@ function sb.needs_process(hub_id, camp)
     local wounded_count = 0
     local wounded_survivors = {}
     for _, s in pairs(camp.survivors or {}) do
-        local is_w = (s.raider and flag_on(s.raider.wounded_until)) or flag_on(s.wounded_until)
+        local is_w = raider_wounded(s) or flag_on(s.wounded_until)
         if is_w then
             wounded_count = wounded_count + 1
             wounded_survivors[#wounded_survivors + 1] = s
@@ -398,7 +405,7 @@ end
 function sb.needs_is_wounded(survivor)
     if not (survivor and sb.needs_enabled_now()) then return false end
     local now = sb.game_sec()
-    if survivor.raider and survivor.raider.wounded_until and now < survivor.raider.wounded_until then return true end
+    if raider_wounded(survivor) then return true end
     if survivor.wounded_until and now < survivor.wounded_until then return true end
     return false
 end
