@@ -474,7 +474,7 @@ function process_camp_raids()
                             return
                         end
                     end
-                elseif (current_sec - (pret.due_sec or current_sec)) >= 86400 then
+                elseif (current_sec - (pret.due_sec or current_sec)) >= 86400 * stalker_camp_builder.game_timer_scale() then
                     camp.pending_retaliation = nil
                     if stalker_camp_builder.resolve_offline_retaliation then
                         stalker_camp_builder.resolve_offline_retaliation(hub_id, camp, pret.faction)
@@ -725,10 +725,10 @@ function stalker_camp_builder.resolve_offline_retaliation(hub_id, camp, retal_fa
         camp.happiness = math.max(0, (camp.happiness or 50) - 15)
         -- get_camp_stats rebuilds camp.happiness on every pass: breach_until keeps the 15 off there, for the day the
         -- settlers go hungry
-        camp.breach_until = sb.game_sec() + 86400
+        camp.breach_until = sb.game_sec() + 86400 * sb.game_timer_scale()
         camp._stats_cache = nil
         if camp.survivors then
-            local hungry_until = sb.game_sec() + 86400
+            local hungry_until = sb.game_sec() + 86400 * sb.game_timer_scale()
             for _, s in pairs(camp.survivors) do
                 s.needs_hungry_until = hungry_until
             end
